@@ -1,0 +1,9 @@
+1. Disable the scheduled email task and wait for active runs (including CMD) to finish. Back up project and database.
+2. Copy the contents of this patch into your actual project folder, preserving paths. It installs the compatible worker and recipient, queue, template helpers. No credentials included. Do not overwrite your private C:\xampp\ebillcalc-mail.php. Requires the already-installed email and bill editing migrations (nullable email_notifications.user_id, bill_corrected event).
+3. Verify the actual customer emails, active statuses and reviewed final bill amounts. Do not send unreviewed imported amounts or bills to unauthorized addresses.
+4. With MySQL running, from the project directory run:
+   C:\xampp\php\php.exe scripts\requeue_skipped_bills.php --preview
+   C:\xampp\php\php.exe scripts\requeue_skipped_bills.php --apply
+   C:\xampp\php\php.exe scripts\send_billing_emails.php --preview
+The recovery command only resets never-attempted, unsent new_bill notifications with the exact legacy error, for active customers without a portal account and with a valid email and payable bill. No email is sent by the recovery script. Existing failed, paid/pending and sent notices are untouched. Database bootstrap may update overdue bill statuses even in preview.
+5. When ready to send all eligible notices, verify private enabled=true and execute send_billing_emails.php --run, or re-enable the scheduled task with the correct project path. --run may send reminders and other queued/eligible failed notices as well as recovered new bills. Check the Email Notifications page and recipient inboxes. Investigate the separate Failed records using Details, not by resetting all records.
